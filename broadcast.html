@@ -799,7 +799,11 @@
 	<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 	<script>
 		const $ = id => document.getElementById(id);
-		const code = new URLSearchParams(location.search).get('c') || 'prog-8s8w4tebv125dbwdg8';
+		let code = new URLSearchParams(location.search).get('c') || localStorage.getItem('channelCode');
+		if (!code) {
+			code = 'prog-' + Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(36)).join('');
+			localStorage.setItem('channelCode', code);
+}
 
 		let s = {
 			title: '',
@@ -1208,6 +1212,7 @@
 		});
 	</script>
 	<script src="ui-upgrade.js"></script>
+	<script src="donation.js"></script>
 </body>
 
 </html>
