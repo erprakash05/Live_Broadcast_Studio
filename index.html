@@ -1104,7 +1104,11 @@
 			advertisers = old.advertisers || [];
 		} catch (e) {}
 
-		code = 'prog-8s8w4tebv125dbwdg8';
+		code = new URLSearchParams(location.search).get('c') || localStorage.getItem('channelCode');
+		if (!code) {
+			code = 'prog-' + Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(36)).join('');
+			localStorage.setItem('channelCode', code);
+		}
 
 		const fields = [
 			'title', 'titleSize', 'titleColor', 'name', 'role', 'nameColor', 'roleColor',
@@ -1121,7 +1125,9 @@
 			});
 			$('prismUrl').value = prismUrl;
 			$('speedValue').textContent = s.slideSpeed + 's';
-			const url = new URL('broadcast.html', location.href).href;
+			const link = new URL('broadcast.html', location.href);
+			link.searchParams.set('c', code);
+			const url = link.href;
 			$('overlayLink').value = url;
 			$('previewFrame').src = url;
 			renderPhotos();
@@ -1632,6 +1638,7 @@
 		connect();
 	</script>
 	<script src="ui-upgrade.js"></script>
+	<script src="donation.js"></script>
 </body>
 
 </html>
