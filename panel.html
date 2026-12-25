@@ -642,6 +642,37 @@
 </head>
 
 <body>
+  <style>
+	html:not(.unlocked) body>:not(#lock) { display: none !important }
+	html.unlocked #lock { display: none }
+	#lock { min-height: 100vh; display: flex; align-items: center; justify-content: center }
+	#lock form { width: min(320px, 90vw); text-align: center }
+	#lock input, #lock button { width: 100%; margin-top: 10px }
+</style>
+
+<div id="lock">
+	<form id="lockForm">
+		<h2>🔒 Control Panel</h2>
+		<input id="lockPass" type="password" inputmode="numeric" placeholder="Password" autofocus>
+		<button class="btn gold" type="submit">Open Panel</button>
+		<p id="lockError" style="color:#f87171"></p>
+	</form>
+</div>
+
+<script>
+	document.getElementById('lockForm').onsubmit = e => {
+		e.preventDefault();
+		const input = document.getElementById('lockPass');
+		if (input.value === '0511') {
+			document.documentElement.classList.add('unlocked');
+		} else {
+			document.getElementById('lockError').textContent = 'Khoto password';
+			input.value = '';
+			input.focus();
+		}
+	};
+</script>
+
 	<header>
 		<div class="brand">
 			<div class="brand-icon">▶</div>
@@ -1073,7 +1104,7 @@
 			advertisers = old.advertisers || [];
 		} catch (e) {}
 
-		code = code || 'prog-' + Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('');
+		code = 'prog-8s8w4tebv125dbwdg8';
 
 		const fields = [
 			'title', 'titleSize', 'titleColor', 'name', 'role', 'nameColor', 'roleColor',
@@ -1090,7 +1121,7 @@
 			});
 			$('prismUrl').value = prismUrl;
 			$('speedValue').textContent = s.slideSpeed + 's';
-			const url = new URL('broadcast.html?c=' + encodeURIComponent(code), location.href).href;
+			const url = new URL('broadcast.html', location.href).href;
 			$('overlayLink').value = url;
 			$('previewFrame').src = url;
 			renderPhotos();
