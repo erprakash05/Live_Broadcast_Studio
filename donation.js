@@ -25,7 +25,7 @@ if (!document.getElementById('titleSize')) {
 	const box = document.createElement('div');
 	box.id = 'donationBox';
 	box.hidden = true;
-	box.innerHTML = '<div class="donor-inner"><div class="donor-title">🎊 દાન જાહેરાત યાદી 🎊</div>' +
+	box.innerHTML = '<div class="donor-inner"><div class="donor-title">🎊 દાન યાદી 🎊</div>' +
 		'<div id="dbBody"><div id="dbName"></div><div id="dbAmount"></div><div id="dbCity"></div></div></div>';
 	document.body.append(box);
 	const el = id => document.getElementById(id);
