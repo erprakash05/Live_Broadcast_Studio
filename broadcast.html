@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="gu">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Live Program Broadcast</title>
+	<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@600;700;800&family=Hind+Vadodara:wght@500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--gold: #ffd36a;
+			--gold-2: #f29f05;
+			--crimson: #7a0c20;
+			--crimson-2: #3d040f;
+			--live: #e11d48;
+		}
+
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box
+		}
+
+		[hidden] {
+			display: none !important
+		}
+
+		html,
+		body {
+			width: 100%;
+			height: 100%;
+			overflow: hidden;
+			background: transparent;
+			font-family: 'Hind Vadodara', sans-serif;
+			color: #fffaf0;
+			-webkit-font-smoothing: antialiased;
+		}
+
+		/* Photo Showcase */
+		#slider {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			pointer-events: none;
+			z-index: 10;
+			overflow: hidden;
+			background: #090b10;
+		}
+
+		.slide-stage {
+			position: relative;
+			width: 100%;
+			height: 100%;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			overflow: hidden;
+		}
+
+		.slide-bg {
+			position: absolute;
+			inset: -6%;
+			width: 112%;
+			height: 112%;
+			object-fit: cover;
+			filter: blur(26px) brightness(0.45) saturate(1.2);
+			transform: scale(1.08);
+		}
+
+		.slide-fg {
+			position: relative;
+			width: 100%;
+			height: 100%;
+			object-fit: contain;
+			border: none;
+			border-radius: 0;
+			box-shadow: 0 0 6vmin rgba(0, 0, 0, 0.75);
+			z-index: 2;
+		}
+
+		.slide-stage.fade {
+			animation: fade .8s ease
+		}
+
+		.slide-stage.zoom .slide-fg {
+			animation: zoom .85s cubic-bezier(0.16, 1, 0.3, 1)
+		}
+
+		.slide-stage.none,
+		.slide-stage.none .slide-fg {
+			animation: none
+		}
+
+		/* Header */
+		#head {
+			position: absolute;
+			top: 2.8%;
+			left: 3%;
+			display: flex;
+			align-items: stretch;
+			max-width: 92%;
+			z-index: 20;
+			animation: headIn .75s cubic-bezier(0.16, 1, 0.3, 1);
+			filter: drop-shadow(0 1vmin 2.4vmin rgba(0, 0, 0, 0.72));
+		}
+
+		.bug-wrap {
+			position: relative;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			margin-right: -1.2vmin;
+			z-index: 3;
+		}
+
+		#logo {
+			width: 11.5vmin;
+			height: 11.5vmin;
+			min-width: 48px;
+			min-height: 48px;
+			border-radius: 50%;
+			object-fit: contain;
+			background: #fff;
+			padding: 0.45vmin;
+			border: 0.42vmin solid var(--gold);
+			box-shadow: 0 0.5vmin 1.6vmin rgba(0, 0, 0, 0.55);
+		}
+
+		.live-tag {
+			margin-top: -1.3vmin;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.55vmin;
+			padding: 0.25vmin 1.15vmin;
+			border-radius: 99px;
+			background: linear-gradient(135deg, #ff1e42, #9f1239);
+			color: #fff;
+			font-size: 1.95vmin;
+			font-weight: 800;
+			letter-spacing: 0.1em;
+			border: 0.22vmin solid #fff;
+			text-transform: uppercase;
+		}
+
+		.live-dot {
+			width: 0.95vmin;
+			height: 0.95vmin;
+			border-radius: 50%;
+			background: #fff;
+			animation: pulseDot 1.3s infinite ease-in-out;
+		}
+
+		.title-ribbon {
+			display: flex;
+			align-items: center;
+			align-self: center;
+			padding: 0.7vmin 3.4vmin 0.7vmin 3.2vmin;
+			background: linear-gradient(95deg, #24040b 0%, #7d0e22 52%, #4a0714 100%);
+			border: 0.35vmin solid var(--gold);
+			border-left: none;
+			border-radius: 0 1.4vmin 1.4vmin 0;
+		}
+
+		#title {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 4.3vmin;
+			font-weight: 800;
+			line-height: 1.12;
+			letter-spacing: 0.02em;
+			text-shadow: 0 0.25vmin 0.7vmin rgba(0, 0, 0, 0.75);
+			overflow-wrap: anywhere;
+		}
+
+		/* Live Clock */
+		#clock {
+			position: absolute;
+			top: 3%;
+			right: 3%;
+			z-index: 25;
+			text-align: right;
+			filter: drop-shadow(0 0.5vmin 1vmin rgba(0, 0, 0, 0.8));
+		}
+
+		#clockTime {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 3.8vmin;
+			font-weight: 800;
+			color: var(--gold);
+			line-height: 1;
+		}
+
+		#clockDate {
+			font-size: 2.2vmin;
+			font-weight: 600;
+			color: #e5e7eb;
+			margin-top: 0.2vmin;
+		}
+
+		/* Donor Box */
+		#donorBox {
+			position: absolute;
+			top: 16%;
+			right: 3%;
+			width: 28vmin;
+			z-index: 25;
+			animation: headIn .75s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		.donor-inner {
+			background: linear-gradient(135deg, rgba(28, 5, 10, 0.92), rgba(61, 4, 15, 0.92));
+			border: 0.3vmin solid var(--gold);
+			border-radius: 1.2vmin;
+			padding: 1.5vmin;
+			text-align: center;
+			box-shadow: 0 1vmin 3vmin rgba(0, 0, 0, 0.7);
+		}
+
+		.donor-title {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 2.4vmin;
+			color: var(--gold);
+			font-weight: 800;
+			margin-bottom: 1vmin;
+			border-bottom: 0.2vmin solid rgba(255, 211, 106, 0.3);
+			padding-bottom: 0.8vmin;
+		}
+
+		#donorName {
+			font-size: 2.8vmin;
+			font-weight: 700;
+			color: #fff;
+			line-height: 1.3;
+			min-height: 4vmin;
+			transition: opacity 0.5s ease;
+		}
+
+		/* Lower-Third */
+		#name {
+			position: absolute;
+			left: 3.5vmin;
+			bottom: 13.2vmin;
+			max-width: 92vw;
+			opacity: 1;
+			pointer-events: none;
+			z-index: 30;
+			filter: drop-shadow(0 1.2vmin 2.5vmin rgba(0, 0, 0, 0.75));
+		}
+
+		#name.off {
+			display: none
+		}
+
+		#name .name-inner {
+			display: inline-flex;
+			flex-direction: column;
+			align-items: flex-start;
+			border-left: 1vmin solid var(--gold);
+			border-radius: 0 1.6vmin 1.6vmin 0;
+			overflow: hidden;
+		}
+
+		#name h2 {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 6.3vmin;
+			font-weight: 800;
+			line-height: 1.12;
+			padding: 0.55vmin 4.2vmin 0.45vmin 2.6vmin;
+			background: linear-gradient(100deg, var(--gold), var(--gold-2));
+			color: #360610;
+			overflow-wrap: anywhere;
+		}
+
+		#name p {
+			font-size: 3.4vmin;
+			font-weight: 700;
+			line-height: 1.22;
+			padding: 0.65vmin 3.6vmin 0.75vmin 2.6vmin;
+			background: linear-gradient(90deg, rgba(24, 4, 9, 0.96), rgba(110, 16, 32, 0.94));
+			color: #fff8ea;
+			border-top: 0.28vmin solid var(--gold);
+			overflow-wrap: anywhere;
+		}
+
+		/* Ticker */
+		#bar {
+			position: absolute;
+			left: 0;
+			right: 0;
+			bottom: 1.6vmin;
+			overflow: hidden;
+			white-space: nowrap;
+			background: linear-gradient(90deg, #1d0308 0%, #6e1020 20%, #8c152b 50%, #6e1020 80%, #1d0308 100%);
+			border-top: 0.45vmin solid var(--gold);
+			border-bottom: 0.45vmin solid var(--gold);
+			padding: 0.8vmin 0;
+			font-size: 4.1vmin;
+			font-weight: 700;
+			line-height: 1.28;
+			box-shadow: 0 0.8vmin 2.4vmin rgba(0, 0, 0, 0.75);
+			z-index: 40;
+		}
+
+		#tick {
+			display: inline-block;
+			padding-left: 2vw;
+			animation: run linear infinite;
+			will-change: transform;
+			text-shadow: 0 0.2vmin 0.5vmin rgba(0, 0, 0, 0.65);
+		}
+
+		#bar.top {
+			bottom: auto;
+			top: 1.6vmin
+		}
+
+		#bar.right #tick {
+			animation-name: runReverse
+		}
+
+		/* Quick Message */
+		#quickMsgBox {
+			position: absolute;
+			inset: 0;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			z-index: 50;
+			pointer-events: none;
+		}
+
+		#quickMsgText {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 9vmin;
+			font-weight: 800;
+			color: var(--gold);
+			text-align: center;
+			text-shadow: 0 0.5vmin 2vmin rgba(0, 0, 0, 0.9), 0 0 1vmin rgba(0, 0, 0, 0.8);
+			background: linear-gradient(135deg, rgba(122, 12, 32, 0.85), rgba(28, 5, 10, 0.9));
+			padding: 2vmin 6vmin;
+			border-radius: 2vmin;
+			border: 0.4vmin solid var(--gold);
+			animation: zoom .6s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		/* 🆕 Donation Announcement Card */
+		#donationCard {
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			transform: translate(-50%, -50%);
+			z-index: 55;
+			pointer-events: none;
+			animation: donationIn .8s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		.donation-inner {
+			background: linear-gradient(135deg, #2a0a14 0%, #7a0c20 50%, #2a0a14 100%);
+			border: 0.5vmin solid var(--gold);
+			border-radius: 2vmin;
+			padding: 2.5vmin 5vmin;
+			text-align: center;
+			box-shadow: 0 1.5vmin 4vmin rgba(0, 0, 0, 0.85), 0 0 3vmin rgba(255, 211, 106, 0.4);
+			min-width: 50vmin;
+		}
+
+		.donation-header {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 3.2vmin;
+			color: var(--gold);
+			font-weight: 800;
+			margin-bottom: 1vmin;
+			letter-spacing: 0.05em;
+		}
+
+		.donation-name {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 5.5vmin;
+			font-weight: 800;
+			color: #fff;
+			line-height: 1.15;
+			margin-bottom: 0.8vmin;
+			text-shadow: 0 0.3vmin 1vmin rgba(0, 0, 0, 0.7);
+		}
+
+		.donation-amount {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 7vmin;
+			font-weight: 800;
+			background: linear-gradient(135deg, var(--gold), #fff, var(--gold));
+			-webkit-background-clip: text;
+			background-clip: text;
+			color: transparent;
+			line-height: 1.1;
+			margin: 0.5vmin 0;
+			text-shadow: 0 0 2vmin rgba(255, 211, 106, 0.5);
+		}
+
+		.donation-city {
+			font-size: 2.8vmin;
+			color: #e5e7eb;
+			font-weight: 600;
+			margin-top: 0.5vmin;
+		}
+
+		.donation-footer {
+			font-size: 2vmin;
+			color: var(--gold);
+			margin-top: 1vmin;
+			opacity: 0.85;
+			letter-spacing: 0.1em;
+		}
+
+		/* 🆕 Advertiser Box */
+		#adBox {
+			position: absolute;
+			bottom: 13.5vmin;
+			left: 3%;
+			z-index: 25;
+			animation: headIn .75s cubic-bezier(0.16, 1, 0.3, 1);
+		}
+
+		.ad-inner {
+			background: linear-gradient(135deg, rgba(10, 15, 25, 0.92), rgba(20, 30, 50, 0.92));
+			border: 0.25vmin solid rgba(255, 211, 106, 0.5);
+			border-radius: 1vmin;
+			padding: 1vmin 1.5vmin;
+			display: flex;
+			align-items: center;
+			gap: 1.2vmin;
+			box-shadow: 0 0.8vmin 2vmin rgba(0, 0, 0, 0.7);
+			max-width: 35vmin;
+		}
+
+		.ad-inner img {
+			width: 6vmin;
+			height: 6vmin;
+			border-radius: 0.6vmin;
+			object-fit: cover;
+			background: #fff;
+			flex-shrink: 0;
+		}
+
+		.ad-letter {
+			width: 6vmin;
+			height: 6vmin;
+			border-radius: 0.6vmin;
+			background: linear-gradient(135deg, var(--gold), var(--gold-2));
+			display: grid;
+			place-items: center;
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 3.5vmin;
+			font-weight: 800;
+			color: #360610;
+			flex-shrink: 0;
+		}
+
+		.ad-info {
+			min-width: 0;
+			flex: 1;
+		}
+
+		.ad-label {
+			font-size: 1.5vmin;
+			color: var(--gold);
+			font-weight: 700;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+			margin-bottom: 0.3vmin;
+		}
+
+		.ad-name {
+			font-size: 2.3vmin;
+			font-weight: 700;
+			color: #fff;
+			line-height: 1.2;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			transition: opacity 0.5s ease;
+		}
+
+		/* Break Screen */
+		#breakScreen {
+			position: absolute;
+			inset: 0;
+			z-index: 60;
+			background: rgba(9, 11, 16, 0.92);
+			backdrop-filter: blur(12px);
+			display: flex;
+			flex-direction: column;
+			justify-content: center;
+			align-items: center;
+			text-align: center;
+		}
+
+		#breakScreen h2 {
+			font-family: 'Baloo Bhai 2', sans-serif;
+			font-size: 7vmin;
+			color: var(--gold);
+			margin-bottom: 2vmin;
+			animation: pulseDot 2s infinite ease-in-out;
+		}
+
+		#breakScreen p {
+			font-size: 3.5vmin;
+			color: #d1d5db;
+			max-width: 70vw;
+			line-height: 1.5;
+		}
+
+		/* Watermark */
+		/* 🆕 પ્રોફેશનલ Watermark Badge */
+    #watermark{
+    position:absolute;
+    bottom:1.8vmin;
+    right:2vmin;
+    z-index:45;
+    display:inline-flex;
+    align-items:center;
+    gap:0.8vmin;
+    padding:0.9vmin 2vmin;
+    background:linear-gradient(135deg, rgba(28, 5, 10, 0.88), rgba(122, 12, 32, 0.88));
+    border:0.25vmin solid var(--gold);
+    border-radius:99vmin;
+    font-family:'Baloo Bhai 2',sans-serif;
+    font-size:2.6vmin;
+    font-weight:700;
+    color:#fffaf0;
+    letter-spacing:0.02em;
+    line-height:1.2;
+    text-shadow:0 0.2vmin 0.5vmin rgba(0,0,0,0.7);
+    box-shadow:0 0.5vmin 1.5vmin rgba(0,0,0,0.7), 0 0 1.5vmin rgba(255,211,106,0.25);
+    backdrop-filter:blur(6px);
+    max-width:60vw;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    animation:headIn .75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #watermark::before{
+    content:'📞';
+    font-size:2.2vmin;
+    filter:drop-shadow(0 0.2vmin 0.3vmin rgba(0,0,0,0.5));
+    }
+    #watermark:empty{display:none}
+
+    @media(max-width:600px){
+    #watermark{font-size:3vmin;padding:0.7vmin 1.5vmin;bottom:1.2vmin;right:1.2vmin;max-width:70vw}
+    #watermark::before{font-size:2.5vmin}
+    }
+
+		@keyframes pulseDot {
+
+			0%,
+			100% {
+				opacity: 1;
+				transform: scale(1)
+			}
+
+			50% {
+				opacity: 0.6;
+				transform: scale(0.95)
+			}
+		}
+
+		@keyframes run {
+			from {
+				transform: translateX(100vw)
+			}
+
+			to {
+				transform: translateX(-100%)
+			}
+		}
+
+		@keyframes runReverse {
+			from {
+				transform: translateX(-100%)
+			}
+
+			to {
+				transform: translateX(100vw)
+			}
+		}
+
+		@keyframes fade {
+			from {
+				opacity: 0
+			}
+
+			to {
+				opacity: 1
+			}
+		}
+
+		@keyframes zoom {
+			from {
+				opacity: 0;
+				transform: scale(.9)
+			}
+
+			to {
+				opacity: 1;
+				transform: scale(1)
+			}
+		}
+
+		@keyframes headIn {
+			from {
+				opacity: 0;
+				transform: translateY(-24px)
+			}
+
+			to {
+				opacity: 1;
+				transform: translateY(0)
+			}
+		}
+
+		@keyframes speakerSlide {
+			from {
+				opacity: 0;
+				transform: translateX(-70px)
+			}
+
+			to {
+				opacity: 1;
+				transform: translateX(0)
+			}
+		}
+
+		@keyframes speakerFade {
+			from {
+				opacity: 0
+			}
+
+			to {
+				opacity: 1
+			}
+		}
+
+		@keyframes speakerZoom {
+			from {
+				opacity: 0;
+				transform: scale(.8)
+			}
+
+			to {
+				opacity: 1;
+				transform: scale(1)
+			}
+		}
+
+		@keyframes donationIn {
+			from {
+				opacity: 0;
+				transform: translate(-50%, -50%) scale(0.7)
+			}
+
+			to {
+				opacity: 1;
+				transform: translate(-50%, -50%) scale(1)
+			}
+		}
+
+		@media(max-width:600px) {
+			#head {
+				max-width: 94%
+			}
+
+			#title {
+				font-size: 4.6vmin
+			}
+
+			#name {
+				bottom: 12.4vmin;
+				max-width: 94vw
+			}
+
+			#name h2 {
+				font-size: 6.2vmin
+			}
+
+			#name p {
+				font-size: 3.7vmin
+			}
+
+			#bar {
+				font-size: 4.2vmin
+			}
+
+			#clockTime {
+				font-size: 4.2vmin
+			}
+
+			#donorBox {
+				width: 32vmin;
+				top: 18%
+			}
+
+			#donationCard {
+				width: 92vw
+			}
+
+			.donation-inner {
+				min-width: 0;
+				padding: 2vmin 3vmin
+			}
+
+			.donation-name {
+				font-size: 4.5vmin
+			}
+
+			.donation-amount {
+				font-size: 5.5vmin
+			}
+
+			#adBox {
+				max-width: 45vw
+			}
+
+			.ad-inner {
+				max-width: 45vmin
+			}
+		}
+	</style>
+</head>
+
+<body>
+
+	<div id="slider" hidden></div>
+
+	<div id="head" hidden>
+		<div class="bug-wrap">
+			<img id="logo" alt="Program Logo" hidden>
+			<span class="live-tag"><span class="live-dot"></span>LIVE</span>
+		</div>
+		<div class="title-ribbon">
+			<h1 id="title"></h1>
+		</div>
+	</div>
+
+	<div id="clock" hidden>
+		<div id="clockTime">00:00:00</div>
+		<div id="clockDate">Loading...</div>
+	</div>
+
+	<div id="donorBox" hidden>
+		<div class="donor-inner">
+			<div class="donor-title">🙏 દાતાશ્રીઓનું સન્માન 🙏</div>
+			<div id="donorName"></div>
+		</div>
+	</div>
+
+	<div id="name" class="off">
+		<div class="name-inner">
+			<h2 id="nm"></h2>
+			<p id="role"></p>
+		</div>
+	</div>
+
+	<div id="bar" hidden><span id="tick"></span></div>
+
+	<div id="quickMsgBox" hidden>
+		<div id="quickMsgText"></div>
+	</div>
+
+	<!-- 🆕 Donation Card -->
+	<div id="donationCard" hidden>
+		<div class="donation-inner">
+			<div class="donation-header">🎊 દાતાશ્રીનું સન્માન 🎊</div>
+			<div class="donation-name" id="dName"></div>
+			<div class="donation-amount" id="dAmount"></div>
+			<div class="donation-city" id="dCity"></div>
+			<div class="donation-footer">✦ આપનો આભાર ✦</div>
+		</div>
+	</div>
+
+	<!-- 🆕 Advertiser Box -->
+	<div id="adBox" hidden>
+		<div class="ad-inner">
+			<div id="adVisual"></div>
+			<div class="ad-info">
+				<div class="ad-label">✦ Sponsored By ✦</div>
+				<div class="ad-name" id="adName"></div>
+			</div>
+		</div>
+	</div>
+
+	<div id="breakScreen" hidden>
+		<h2>અમે થોડીવારમાં પાછા આવશું...</h2>
+		<p>કૃપા કરીને જોડાયેલા રહો. કાર્યક્રમ ટૂંક સમયમાં ફરી શરૂ થશે.<br>We will be right back. Please stay tuned.</p>
+	</div>
+
+	<div id="watermark"></div>
+
+	<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+	<script>
+		const $ = id => document.getElementById(id);
+		const code = new URLSearchParams(location.search).get('c');
+
+		let s = {
+			title: '',
+			titleSize: 4.3,
+			titleColor: '#fffaf0',
+			name: '',
+			role: '',
+			nameOn: false,
+			nameColor: '#360610',
+			roleColor: '#fff8ea',
+			nameSize: 6.3,
+			roleSize: 3.4,
+			nameBg: '#ffd36a',
+			nameAnimation: 'slide',
+			namePosition: 'bottom-left',
+			ticker: '',
+			tickOn: false,
+			tickColor: '#fffaf0',
+			tickBg: '#5c0a19',
+			tickSize: 4.1,
+			tickSpeed: 90,
+			tickDirection: 'left',
+			tickPosition: 'bottom',
+			slideOn: false,
+			slideSpeed: 5,
+			slideBorder: '#ffd36a',
+			slideEffect: 'fade',
+			logoSize: 11.5,
+			logoPosition: 'top-left',
+			titleFont: 'Baloo Bhai 2',
+			background: 'transparent',
+			donors: '',
+			donorOn: false,
+			organizerInfo: 'આયોજક: શ્રી સમુદાય ટ્રસ્ટ',
+			clockOn: 'true',
+			breakScreenOn: false,
+			confettiTrigger: 0,
+			quickMsg: '',
+			quickMsgOn: false,
+			quickMsgTime: 0,
+			donationOn: false,
+			donationName: '',
+			donationAmount: '',
+			donationCity: '',
+			donationTime: 0,
+			advertiserOn: false
+		};
+
+		let logo = '',
+			slides = [],
+			index = 0;
+		let slideTimer = null,
+			prismUrl = '',
+			donorTimer = null,
+			donorIndex = 0;
+		let advertisers = [],
+			adIndex = 0,
+			adTimer = null;
+		let lastConfettiTime = 0,
+			lastDonationTime = 0;
+
+		if (!code) {
+			console.error('Broadcast code missing');
+		}
+
+		function updateClock() {
+			if (s.clockOn !== 'true') {
+				$('clock').hidden = true;
+				return;
+			}
+			$('clock').hidden = false;
+			const now = new Date();
+			$('clockTime').textContent = now.toLocaleTimeString('gu-IN', {
+				hour: '2-digit',
+				minute: '2-digit',
+				second: '2-digit',
+				hour12: true
+			});
+			$('clockDate').textContent = now.toLocaleDateString('gu-IN', {
+				weekday: 'long',
+				year: 'numeric',
+				month: 'long',
+				day: 'numeric'
+			});
+		}
+		setInterval(updateClock, 1000);
+		updateClock();
+
+		function head() {
+			const logoEl = $('logo');
+			const wrapEl = logoEl.parentElement;
+			if (logo) {
+				logoEl.src = logo;
+				logoEl.hidden = false;
+				wrapEl.hidden = false;
+			} else {
+				logoEl.removeAttribute('src');
+				logoEl.hidden = true;
+				wrapEl.hidden = true;
+			}
+			$('head').hidden = !logo && !s.title;
+			logoEl.style.width = s.logoSize + 'vmin';
+			logoEl.style.height = s.logoSize + 'vmin';
+			$('head').style.left = s.logoPosition === 'top-left' ? '3%' : 'auto';
+			$('head').style.right = s.logoPosition === 'top-right' ? '3%' : 'auto';
+			$('title').textContent = s.title || '';
+			$('title').style.color = s.titleColor;
+			$('title').style.fontFamily = '"' + s.titleFont + '",sans-serif';
+			$('title').style.fontSize = s.titleSize + 'vmin';
+		}
+
+		function showName() {
+			const el = $('name');
+			el.className = 'off';
+			if (!s.nameOn || !s.name) return;
+			$('nm').textContent = s.name;
+			$('role').textContent = s.role || '';
+			$('role').hidden = !s.role;
+			$('nm').style.fontSize = s.nameSize + 'vmin';
+			$('nm').style.color = s.nameColor;
+			$('nm').style.background = 'linear-gradient(100deg,' + s.nameBg + ',#f29f05)';
+			$('role').style.fontSize = s.roleSize + 'vmin';
+			$('role').style.color = s.roleColor;
+			el.style.left = '';
+			el.style.right = '';
+			el.style.bottom = '';
+			el.style.transform = '';
+			if (s.namePosition === 'bottom-left') {
+				el.style.left = '3.5vmin';
+				el.style.bottom = '13.2vmin';
+			} else if (s.namePosition === 'bottom-right') {
+				el.style.right = '3.5vmin';
+				el.style.bottom = '13.2vmin';
+			} else {
+				el.style.left = '50%';
+				el.style.bottom = '13.2vmin';
+				el.style.transform = 'translateX(-50%)';
+			}
+			el.style.animation = 'none';
+			el.classList.remove('off');
+			void el.offsetWidth;
+			const animations = {
+				slide: 'speakerSlide .7s cubic-bezier(0.16, 1, 0.3, 1)',
+				fade: 'speakerFade .7s ease',
+				zoom: 'speakerZoom .7s cubic-bezier(0.16, 1, 0.3, 1)',
+				none: 'none'
+			};
+			el.style.animation = animations[s.nameAnimation] || 'none';
+		}
+
+		function showTicker() {
+			const bar = $('bar');
+			if (!s.tickOn || !s.ticker) {
+				bar.hidden = true;
+				return;
+			}
+			bar.hidden = false;
+			bar.style.background = s.tickBg;
+			bar.style.color = s.tickColor;
+			bar.style.fontSize = s.tickSize + 'vmin';
+			bar.classList.toggle('top', s.tickPosition === 'top');
+			bar.classList.toggle('right', s.tickDirection === 'right');
+			$('tick').textContent = s.ticker.replace(/\n+/g, '   ✦   ');
+			$('tick').style.animationDuration = (innerWidth + $('tick').offsetWidth) / Math.max(30, s.tickSpeed) + 's';
+		}
+
+		function showSlide() {
+			clearInterval(slideTimer);
+			$('slider').replaceChildren();
+			if (!s.slideOn || !slides.length) {
+				$('slider').hidden = true;
+				return;
+			}
+			$('slider').hidden = false;
+			index = 0;
+			slide();
+			slideTimer = setInterval(slide, Math.max(2, Number(s.slideSpeed) || 5) * 1000);
+		}
+
+		function slide() {
+			if (!s.slideOn || !slides.length) return;
+			const src = slides[index % slides.length];
+			index++;
+			const stage = document.createElement('div');
+			stage.className = 'slide-stage ' + (s.slideEffect === 'zoom' ? 'zoom' : s.slideEffect === 'none' ? 'none' : 'fade');
+			const bg = new Image();
+			bg.alt = '';
+			bg.className = 'slide-bg';
+			bg.src = src;
+			const fg = new Image();
+			fg.alt = 'Program Photo';
+			fg.className = 'slide-fg';
+			fg.src = src;
+			stage.append(bg, fg);
+			$('slider').replaceChildren(stage);
+		}
+
+		function showDonors() {
+			clearInterval(donorTimer);
+			if (!s.donorOn || !s.donors) {
+				$('donorBox').hidden = true;
+				return;
+			}
+			$('donorBox').hidden = false;
+			const donorList = s.donors.split('\n').filter(n => n.trim() !== '');
+			if (donorList.length === 0) {
+				$('donorBox').hidden = true;
+				return;
+			}
+			donorIndex = 0;
+			const updateDonor = () => {
+				const el = $('donorName');
+				el.style.opacity = 0;
+				setTimeout(() => {
+					el.textContent = donorList[donorIndex % donorList.length];
+					el.style.opacity = 1;
+					donorIndex++;
+				}, 500);
+			};
+			updateDonor();
+			donorTimer = setInterval(updateDonor, 4000);
+		}
+
+		// 🆕 Donation Card
+		function showDonation() {
+			if (!s.donationOn || !s.donationName) {
+				$('donationCard').hidden = true;
+				return;
+			}
+			if (s.donationTime === lastDonationTime) return;
+			lastDonationTime = s.donationTime;
+			$('dName').textContent = s.donationName;
+			$('dAmount').textContent = s.donationAmount ? '₹ ' + s.donationAmount : '';
+			$('dAmount').hidden = !s.donationAmount;
+			$('dCity').textContent = s.donationCity || '';
+			$('dCity').hidden = !s.donationCity;
+			$('donationCard').hidden = false;
+			// Re-trigger animation
+			$('donationCard').style.animation = 'none';
+			void $('donationCard').offsetWidth;
+			$('donationCard').style.animation = 'donationIn .8s cubic-bezier(0.16, 1, 0.3, 1)';
+		}
+
+		// 🆕 Advertisers Rotation
+		function showAdvertisers() {
+			clearInterval(adTimer);
+			if (!s.advertiserOn || !advertisers.length) {
+				$('adBox').hidden = true;
+				return;
+			}
+			$('adBox').hidden = false;
+			adIndex = 0;
+			const updateAd = () => {
+				const ad = advertisers[adIndex % advertisers.length];
+				const visual = $('adVisual');
+				const nameEl = $('adName');
+				nameEl.style.opacity = 0;
+				setTimeout(() => {
+					if (ad.logo) {
+						visual.innerHTML = `<img src="${ad.logo}" alt="">`;
+					} else {
+						visual.innerHTML = `<div class="ad-letter">${ad.name.charAt(0).toUpperCase()}</div>`;
+					}
+					nameEl.textContent = ad.name;
+					nameEl.style.opacity = 1;
+					adIndex++;
+				}, 400);
+			};
+			updateAd();
+			adTimer = setInterval(updateAd, 4000);
+		}
+
+		function state(next) {
+			const oldSlide = s.slideOn;
+			const oldTicker = s.ticker + s.tickOn + s.tickSpeed + s.tickDirection + s.tickPosition;
+			const oldName = s.name + s.role + s.nameOn + s.nameSize + s.roleSize + s.nameAnimation + s.namePosition + s.nameColor + s.roleColor + s.nameBg;
+			const oldHead = s.title + s.titleSize + s.titleColor + s.titleFont + s.logoSize + s.logoPosition;
+			const oldDonor = s.donors + s.donorOn;
+			const oldClock = s.clockOn;
+			const oldBreak = s.breakScreenOn;
+			const oldWatermark = s.organizerInfo;
+			const oldDonation = s.donationOn + s.donationName + s.donationAmount + s.donationCity + s.donationTime;
+			const oldAdvertiser = s.advertiserOn;
+
+			s = {
+				...s,
+				...next
+			};
+
+			if (oldHead !== s.title + s.titleSize + s.titleColor + s.titleFont + s.logoSize + s.logoPosition) head();
+			if (oldName !== s.name + s.role + s.nameOn + s.nameSize + s.roleSize + s.nameAnimation + s.namePosition + s.nameColor + s.roleColor + s.nameBg) showName();
+			if (oldTicker !== s.ticker + s.tickOn + s.tickSpeed + s.tickDirection + s.tickPosition) showTicker();
+			else if (s.tickOn) {
+				$('bar').style.background = s.tickBg;
+				$('bar').style.color = s.tickColor;
+				$('bar').style.fontSize = s.tickSize + 'vmin';
+			}
+			if (oldSlide !== s.slideOn) showSlide();
+			else if (s.slideOn && s.slideSpeed) {
+				clearInterval(slideTimer);
+				slideTimer = setInterval(slide, Math.max(2, Number(s.slideSpeed) || 5) * 1000);
+			}
+
+			if (oldDonor !== s.donors + s.donorOn) showDonors();
+			if (oldClock !== s.clockOn) updateClock();
+			if (oldWatermark !== s.organizerInfo) {
+				$('watermark').textContent = s.organizerInfo || '';
+			}
+			if (oldDonation !== s.donationOn + s.donationName + s.donationAmount + s.donationCity + s.donationTime) showDonation();
+			if (!s.donationOn) {
+				$('donationCard').hidden = true;
+			}
+			if (oldAdvertiser !== s.advertiserOn) showAdvertisers();
+
+			$('breakScreen').hidden = !s.breakScreenOn;
+
+			if (s.quickMsgOn && s.quickMsg) {
+				$('quickMsgText').textContent = s.quickMsg;
+				$('quickMsgBox').hidden = false;
+			} else {
+				$('quickMsgBox').hidden = true;
+			}
+
+			if (s.confettiTrigger && s.confettiTrigger > lastConfettiTime) {
+				lastConfettiTime = s.confettiTrigger;
+				confetti({
+					particleCount: 150,
+					spread: 70,
+					origin: {
+						y: 0.6
+					},
+					colors: ['#ffd36a', '#e11d48', '#ffffff', '#f29f05']
+				});
+				setTimeout(() => {
+					confetti({
+						particleCount: 100,
+						spread: 60,
+						origin: {
+							x: 0.1,
+							y: 0.7
+						}
+					});
+					confetti({
+						particleCount: 100,
+						spread: 60,
+						origin: {
+							x: 0.9,
+							y: 0.7
+						}
+					});
+				}, 200);
+			}
+
+			document.body.style.background = s.background === 'black' ? '#000' : 'transparent';
+		}
+
+		function safeJSON(value) {
+			try {
+				return JSON.parse(value)
+			} catch (e) {
+				return null
+			}
+		}
+
+		if (code) {
+			const client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+				reconnectPeriod: 3000,
+				connectTimeout: 15000,
+				clean: true
+			});
+			client.on('connect', () => {
+				client.subscribe(code + '/#', {
+					qos: 1
+				});
+				console.log('Broadcast connected');
+			});
+			client.on('message', (topic, msg) => {
+				const value = safeJSON(msg.toString());
+				if (value === null) return;
+				if (topic.endsWith('/s') && typeof value === 'object') state(value);
+				if (topic.endsWith('/logo') && typeof value === 'string') {
+					logo = value;
+					head();
+				}
+				if (topic.endsWith('/slides') && Array.isArray(value)) {
+					slides = value.slice(0, 6);
+					showSlide();
+				}
+				if (topic.endsWith('/prism') && typeof value === 'string') prismUrl = value;
+				if (topic.endsWith('/presets')) {
+					/* Presets are panel-side only */ }
+				if (topic.endsWith('/advertisers') && Array.isArray(value)) {
+					advertisers = value.slice(0, 15);
+					showAdvertisers();
+				}
+			});
+			client.on('error', e => console.error('MQTT error', e));
+			client.on('offline', () => console.log('MQTT offline'));
+		}
+
+		window.addEventListener('resize', () => {
+			if (s.tickOn) showTicker();
+		});
+		document.addEventListener('visibilitychange', () => {
+			if (!document.hidden && s.tickOn) showTicker();
+		});
+	</script>
+	<script src="ui-upgrade.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="gu">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Live Broadcast Studio — Pro Control Panel</title>
+	<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhai+2:wght@600;700;800&family=Hind+Vadodara:wght@400;500;600;700&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			--bg: #0d0f14;
+			--surface: #151922;
+			--surface-2: #1d222e;
+			--border: #2a3142;
+			--text: #f3f4f6;
+			--muted: #9ca3af;
+			--gold: #f5b942;
+			--gold-hover: #ffca5c;
+			--crimson: #b91c3b;
+			--green: #10b981;
+			--red: #ef4444;
+		}
+
+		* {
+			box-sizing: border-box
+		}
+
+		body {
+			margin: 0;
+			background: var(--bg);
+			color: var(--text);
+			font-family: 'Hind Vadodara', sans-serif;
+			padding-bottom: 90px;
+		}
+
+		button,
+		input,
+		textarea,
+		select {
+			font: inherit
+		}
+
+		header {
+			background: rgba(21, 25, 34, 0.92);
+			backdrop-filter: blur(12px);
+			border-bottom: 1px solid var(--border);
+			padding: 14px 24px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 12px;
+			flex-wrap: wrap;
+			position: sticky;
+			top: 0;
+			z-index: 50;
+		}
+
+		.brand {
+			display: flex;
+			align-items: center;
+			gap: 12px
+		}
+
+		.brand-icon {
+			width: 42px;
+			height: 42px;
+			border-radius: 11px;
+			background: linear-gradient(135deg, var(--gold), #d97706);
+			color: #1a0b05;
+			display: grid;
+			place-items: center;
+			font-size: 20px;
+			font-weight: 800;
+			box-shadow: 0 4px 15px rgba(245, 185, 66, 0.3);
+		}
+
+		header h1 {
+			font-size: 19px;
+			margin: 0;
+			font-weight: 700;
+			letter-spacing: 0.3px
+		}
+
+		header small {
+			color: var(--muted);
+			font-size: 12px;
+			display: block
+		}
+
+		.header-right {
+			display: flex;
+			align-items: center;
+			gap: 10px
+		}
+
+		.status {
+			padding: 6px 14px;
+			border-radius: 99px;
+			background: var(--surface-2);
+			font-size: 12px;
+			font-weight: 700;
+			border: 1px solid var(--border);
+		}
+
+		.status.online {
+			background: rgba(16, 185, 129, 0.15);
+			color: #34d399;
+			border-color: rgba(16, 185, 129, 0.4);
+		}
+
+		.status.offline {
+			background: rgba(239, 68, 68, 0.15);
+			color: #f87171;
+			border-color: rgba(239, 68, 68, 0.4);
+		}
+
+		main {
+			max-width: 1240px;
+			margin: auto;
+			padding: 20px
+		}
+
+		.studio-top {
+			display: grid;
+			grid-template-columns: 1.1fr 0.9fr;
+			gap: 18px;
+			margin-bottom: 20px;
+		}
+
+		.hero-box {
+			background: linear-gradient(135deg, #2a0a14 0%, #171b24 100%);
+			border: 1px solid #4a1525;
+			border-radius: 16px;
+			padding: 22px;
+			display: flex;
+			flex-direction: column;
+			justify-content: space-between;
+		}
+
+		.hero-box h2 {
+			margin: 0 0 6px;
+			font-size: 24px;
+			color: var(--gold);
+			font-family: 'Baloo Bhai 2', sans-serif;
+		}
+
+		.hero-box p {
+			margin: 0 0 16px;
+			color: #d1d5db;
+			font-size: 14px
+		}
+
+		.monitor-box {
+			background: #07080b;
+			border: 1px solid var(--border);
+			border-radius: 16px;
+			overflow: hidden;
+			display: flex;
+			flex-direction: column;
+		}
+
+		.monitor-bar {
+			background: #12151d;
+			padding: 8px 14px;
+			font-size: 12px;
+			font-weight: 600;
+			color: var(--muted);
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.monitor-screen {
+			position: relative;
+			width: 100%;
+			aspect-ratio: 16/9;
+			background: radial-gradient(circle at center, #1e2433 0%, #090b10 100%);
+			overflow: hidden;
+		}
+
+		.monitor-screen iframe {
+			width: 200%;
+			height: 200%;
+			border: 0;
+			transform: scale(0.5);
+			transform-origin: 0 0;
+			pointer-events: none;
+		}
+
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 18px;
+			align-items: start;
+		}
+
+		.card {
+			background: var(--surface);
+			border: 1px solid var(--border);
+			border-radius: 16px;
+			padding: 20px;
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+			min-width: 0;
+		}
+
+		.card.full {
+			grid-column: 1/-1
+		}
+
+		.card h3 {
+			font-size: 17px;
+			margin: 0 0 16px;
+			padding-bottom: 12px;
+			border-bottom: 1px solid var(--border);
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+		}
+
+		.card-title {
+			display: flex;
+			align-items: center;
+			gap: 10px
+		}
+
+		.badge-num {
+			background: rgba(245, 185, 66, 0.15);
+			color: var(--gold);
+			border: 1px solid rgba(245, 185, 66, 0.3);
+			font-size: 12px;
+			font-weight: 700;
+			padding: 3px 9px;
+			border-radius: 7px;
+		}
+
+		.field {
+			margin-bottom: 14px;
+			min-width: 0
+		}
+
+		label {
+			display: flex;
+			justify-content: space-between;
+			font-size: 13px;
+			font-weight: 600;
+			color: #d1d5db;
+			margin-bottom: 6px;
+		}
+
+		input,
+		textarea,
+		select {
+			width: 100%;
+			padding: 10px 13px;
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			background: var(--surface-2);
+			color: var(--text);
+			outline: none;
+			transition: .2s;
+		}
+
+		input:focus,
+		textarea:focus,
+		select:focus {
+			border-color: var(--gold);
+			box-shadow: 0 0 0 3px rgba(245, 185, 66, 0.15);
+		}
+
+		input[type=color] {
+			height: 42px;
+			padding: 4px;
+			cursor: pointer
+		}
+
+		input[type=range] {
+			padding: 0;
+			accent-color: var(--gold);
+			cursor: pointer
+		}
+
+		input[type=file] {
+			padding: 8px;
+			font-size: 13px
+		}
+
+		textarea {
+			resize: vertical;
+			min-height: 82px
+		}
+
+		.row {
+			display: flex;
+			gap: 10px;
+			align-items: center
+		}
+
+		.row>* {
+			flex: 1;
+			min-width: 0
+		}
+
+		.btn {
+			padding: 10px 16px;
+			border: 0;
+			border-radius: 10px;
+			background: var(--surface-2);
+			color: var(--text);
+			border: 1px solid var(--border);
+			cursor: pointer;
+			font-weight: 600;
+			font-size: 14px;
+			transition: .2s;
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 6px;
+		}
+
+		.btn:hover {
+			filter: brightness(1.18);
+			transform: translateY(-1px)
+		}
+
+		.btn:active {
+			transform: translateY(0)
+		}
+
+		.btn.gold {
+			background: linear-gradient(135deg, var(--gold), #d97706);
+			color: #1a0b05;
+			border: 0;
+			font-weight: 700;
+		}
+
+		.btn.green {
+			background: linear-gradient(135deg, #10b981, #059669);
+			color: #fff;
+			border: 0;
+		}
+
+		.btn.red {
+			background: rgba(239, 68, 68, 0.18);
+			color: #fca5a5;
+			border-color: rgba(239, 68, 68, 0.4);
+		}
+
+		.btn.gray {
+			background: #262c3a;
+			color: #d1d5db
+		}
+
+		.btn.small {
+			padding: 7px 12px;
+			font-size: 12px
+		}
+
+		.btn.scene {
+			padding: 14px 10px;
+			font-size: 15px;
+			font-weight: 700;
+			flex-direction: column;
+			gap: 4px;
+			min-height: 80px;
+		}
+
+		.btn.scene small {
+			font-size: 10px;
+			opacity: 0.75;
+			font-weight: 500
+		}
+
+		.btn.purple {
+			background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+			color: #fff;
+			border: 0;
+		}
+
+		.btn.cyan {
+			background: linear-gradient(135deg, #06b6d4, #0891b2);
+			color: #fff;
+			border: 0;
+		}
+
+		.help {
+			font-size: 12px;
+			color: var(--muted);
+			margin-top: 5px
+		}
+
+		.actions {
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap
+		}
+
+		.actions .btn {
+			flex: 1;
+			min-width: 110px
+		}
+
+		.linkbox {
+			background: rgba(245, 185, 66, 0.06);
+			border: 1px dashed rgba(245, 185, 66, 0.4);
+			padding: 12px;
+			border-radius: 11px;
+			margin-bottom: 12px;
+		}
+
+		.linkbox input {
+			background: #0d0f14;
+			font-family: monospace;
+			font-size: 12px
+		}
+
+		.preview {
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			overflow: hidden;
+			background: #090b10;
+		}
+
+		.preview img {
+			width: 100%;
+			height: 110px;
+			object-fit: contain;
+			display: block
+		}
+
+		.photos {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 10px;
+			margin-top: 12px;
+		}
+
+		.photo {
+			position: relative;
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			overflow: hidden;
+			background: #090b10;
+		}
+
+		.photo img {
+			width: 100%;
+			height: 95px;
+			object-fit: cover;
+			display: block
+		}
+
+		.photo button {
+			position: absolute;
+			top: 5px;
+			right: 5px;
+			border: 0;
+			background: rgba(220, 38, 38, 0.9);
+			color: white;
+			border-radius: 6px;
+			width: 24px;
+			height: 24px;
+			cursor: pointer;
+			font-weight: 700;
+		}
+
+		.dock {
+			position: fixed;
+			bottom: 0;
+			left: 0;
+			right: 0;
+			background: rgba(15, 18, 25, 0.94);
+			backdrop-filter: blur(14px);
+			border-top: 1px solid var(--border);
+			padding: 12px 20px;
+			z-index: 60;
+		}
+
+		.dock-inner {
+			max-width: 1240px;
+			margin: auto;
+			display: flex;
+			gap: 10px;
+			flex-wrap: wrap;
+		}
+
+		.dock-inner .btn {
+			flex: 1;
+			min-width: 130px;
+			padding: 11px
+		}
+
+		#message {
+			position: fixed;
+			bottom: 80px;
+			right: 20px;
+			padding: 12px 18px;
+			background: linear-gradient(135deg, #1f2937, #111827);
+			border: 1px solid var(--gold);
+			color: var(--gold);
+			border-radius: 10px;
+			box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+			display: none;
+			z-index: 99;
+			font-weight: 600;
+		}
+
+		.quick-btns {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 8px;
+			margin-top: 8px;
+		}
+
+		/* Speaker Presets List */
+		.preset-list {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			margin-top: 10px;
+			max-height: 320px;
+			overflow-y: auto;
+		}
+
+		.preset-item {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 10px;
+			background: var(--surface-2);
+			border: 1px solid var(--border);
+			border-radius: 10px;
+		}
+
+		.preset-info {
+			flex: 1;
+			min-width: 0;
+			overflow: hidden;
+		}
+
+		.preset-info strong {
+			display: block;
+			font-size: 14px;
+			color: var(--gold);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.preset-info small {
+			font-size: 11px;
+			color: var(--muted);
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			display: block;
+		}
+
+		.preset-actions {
+			display: flex;
+			gap: 4px;
+			flex-shrink: 0;
+		}
+
+		/* Advertiser List */
+		.adv-list {
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			margin-top: 10px;
+			max-height: 280px;
+			overflow-y: auto;
+		}
+
+		.adv-item {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			padding: 8px;
+			background: var(--surface-2);
+			border: 1px solid var(--border);
+			border-radius: 10px;
+		}
+
+		.adv-item img {
+			width: 40px;
+			height: 40px;
+			border-radius: 6px;
+			object-fit: cover;
+			background: #090b10;
+			flex-shrink: 0;
+		}
+
+		.adv-item .adv-info {
+			flex: 1;
+			min-width: 0;
+			font-size: 13px;
+			font-weight: 600;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+
+		.scene-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 10px;
+		}
+
+		@media(max-width:850px) {
+			.studio-top {
+				grid-template-columns: 1fr
+			}
+
+			.grid {
+				grid-template-columns: 1fr
+			}
+
+			.card.full {
+				grid-column: auto
+			}
+		}
+
+		@media(max-width:500px) {
+			main {
+				padding: 12px
+			}
+
+			.photos {
+				grid-template-columns: repeat(2, minmax(0, 1fr))
+			}
+
+			.dock-inner .btn {
+				min-width: 45%
+			}
+
+			.scene-grid {
+				grid-template-columns: 1fr 1fr
+			}
+		}
+	</style>
+</head>
+
+<body>
+	<header>
+		<div class="brand">
+			<div class="brand-icon">▶</div>
+			<div>
+				<h1>Live Broadcast Studio</h1>
+				<small>HD Overlay & Program Director</small>
+			</div>
+		</div>
+		<div class="header-right">
+			<div class="status offline" id="status">● Connecting...</div>
+			<button class="btn gold small" onclick="openBroadcast()">Full Screen ↗</button>
+		</div>
+	</header>
+
+	<main>
+		<div class="studio-top">
+			<div class="hero-box">
+				<div>
+					<h2>Program Control Center</h2>
+					<p>તમારા Live Streaming (PRISM Live / OBS / vMix) ના ગ્રાફિક્સ અહીંથી રિયલ-ટાઇમ કંટ્રોલ કરો.</p>
+					<div class="linkbox">
+						<label>Broadcast Overlay URL (PRISM / OBS માં આ લિંક પેસ્ટ કરો)</label>
+						<div class="row">
+							<input id="overlayLink" readonly>
+							<button class="btn gold small" style="flex:0 0 auto" onclick="copyValue('overlayLink')">Copy Link</button>
+						</div>
+					</div>
+				</div>
+				<div class="actions">
+					<button class="btn gold" onclick="update()">⚡ Push Live Update</button>
+					<button class="btn" onclick="openBroadcast()">Open Overlay Tab ↗</button>
+				</div>
+			</div>
+			<div class="monitor-box">
+				<div class="monitor-bar">
+					<span>📺 LIVE PROGRAM PREVIEW</span>
+					<span style="color:#34d399">● 16:9 HD</span>
+				</div>
+				<div class="monitor-screen">
+					<iframe id="previewFrame" title="Live Preview"></iframe>
+				</div>
+			</div>
+		</div>
+
+		<div class="grid">
+
+			<section class="card full">
+				<h3><span class="card-title"><span class="badge-num">01</span> PRISM Live / Stream Link</span></h3>
+				<div class="row">
+					<div class="field" style="margin:0">
+						<input id="prismUrl" type="url" placeholder="PRISM Live Streaming અથવા Share URL અહીં સેવ કરો (https://...)">
+					</div>
+					<button class="btn gold" style="flex:0 0 auto" onclick="copyValue('prismUrl')">Copy PRISM URL</button>
+				</div>
+			</section>
+
+			<section class="card">
+				<h3><span class="card-title"><span class="badge-num">02</span> Program Header & Logo</span></h3>
+				<div class="field">
+					<label>Program Name</label>
+					<input id="title" placeholder="દા.ત. સમૂહ લગ્ન મહોત્સવ ૨૦૨૬">
+				</div>
+				<div class="row">
+					<div class="field"><label>Title Size</label><input id="titleSize" type="range" min="2" max="7" step=".1"></div>
+					<div class="field"><label>Title Color</label><input id="titleColor" type="color"></div>
+				</div>
+				<div class="field">
+					<label>Program Logo Upload</label>
+					<input id="logo" type="file" accept="image/*">
+				</div>
+				<div class="preview"><img id="logoPreview" alt="Logo Preview" hidden></div>
+				<div class="row" style="margin-top:12px">
+					<div class="field" style="margin:0"><label>Logo Size</label><input id="logoSize" type="range" min="6" max="18"></div>
+					<button class="btn red small" style="flex:0 0 auto;margin-top:20px" onclick="removeLogo()">Remove Logo</button>
+				</div>
+			</section>
+
+			<section class="card">
+				<h3><span class="card-title"><span class="badge-num">03</span> Speaker / Guest Lower-Third</span></h3>
+				<div class="field"><label>વક્તા / અતિથિનું નામ (Name)</label><input id="name" placeholder="શ્રી રમેશભાઈ પટેલ"></div>
+				<div class="field"><label>હોદ્દો / ગામ (Designation)</label><input id="role" placeholder="પ્રમુખશ્રી, સમાજ ટ્રસ્ટ"></div>
+				<div class="row">
+					<div class="field"><label>Name Color</label><input id="nameColor" type="color"></div>
+					<div class="field"><label>Role Color</label><input id="roleColor" type="color"></div>
+					<div class="field"><label>Highlight Bg</label><input id="nameBg" type="color"></div>
+				</div>
+				<div class="row">
+					<div class="field"><label>Name Size</label><input id="nameSize" type="range" min="4" max="10" step=".1"></div>
+					<div class="field"><label>Role Size</label><input id="roleSize" type="range" min="2" max="6" step=".1"></div>
+				</div>
+				<div class="field">
+					<label>Entry Animation</label>
+					<select id="nameAnimation">
+						<option value="slide">Smooth Slide</option>
+						<option value="fade">Fade In</option>
+						<option value="zoom">Zoom Pop</option>
+						<option value="none">None</option>
+					</select>
+				</div>
+				<div class="actions">
+					<button class="btn green" onclick="update({nameOn:true})">👁 Show Speaker</button>
+					<button class="btn gray" onclick="update({nameOn:false})">Hide Speaker</button>
+				</div>
+			</section>
+
+			<section class="card">
+				<h3><span class="card-title"><span class="badge-num">04</span> Breaking / News Ticker</span></h3>
+				<div class="field">
+					<label>Ticker Text (નવી લાઈન માટે Enter દબાવો)</label>
+					<textarea id="ticker" placeholder="તમારી જાહેરાત, દાતાશ્રીઓના નામ અથવા સૂચના અહીં લખો..."></textarea>
+				</div>
+				<div class="row">
+					<div class="field"><label>Text Color</label><input id="tickColor" type="color"></div>
+					<div class="field"><label>Bar Background</label><input id="tickBg" type="color"></div>
+				</div>
+				<div class="row">
+					<div class="field"><label>Font Size</label><input id="tickSize" type="range" min="2" max="7" step=".1"></div>
+					<div class="field"><label>Scroll Speed</label><input id="tickSpeed" type="range" min="30" max="200"></div>
+				</div>
+				<div class="field">
+					<label>Direction</label>
+					<select id="tickDirection">
+						<option value="left">Right to Left (સામાન્ય)</option>
+						<option value="right">Left to Right</option>
+					</select>
+				</div>
+				<div class="actions">
+					<button class="btn green" onclick="update({tickOn:true})">▶ Show Ticker</button>
+					<button class="btn gray" onclick="update({tickOn:false})">Stop Ticker</button>
+				</div>
+			</section>
+
+			<section class="card">
+				<h3><span class="card-title"><span class="badge-num">05</span> Center Photo Slideshow</span></h3>
+				<div class="field">
+					<label>Upload Photos (Max 6)</label>
+					<input id="slides" type="file" accept="image/*" multiple>
+				</div>
+				<div class="row">
+					<div class="field">
+						<label>Duration: <span id="speedValue" style="color:var(--gold)">5s</span></label>
+						<input id="slideSpeed" type="range" min="2" max="15">
+					</div>
+					<div class="field"><label>Frame Border</label><input id="slideBorder" type="color"></div>
+					<div class="field">
+						<label>Effect</label>
+						<select id="slideEffect">
+							<option value="fade">Fade</option>
+							<option value="zoom">Zoom</option>
+							<option value="none">None</option>
+						</select>
+					</div>
+				</div>
+				<div class="photos" id="photoList"></div>
+				<div class="actions" style="margin-top:14px">
+					<button class="btn green" onclick="update({slideOn:true})">▶ Start Slideshow</button>
+					<button class="btn gray" onclick="update({slideOn:false})">Stop Slideshow</button>
+				</div>
+			</section>
+
+			<section class="card">
+				<h3><span class="card-title"><span class="badge-num">06</span> દાતાશ્રીઓ અને સંપર્ક માહિતી</span></h3>
+				<div class="field">
+					<label>દાતાશ્રીઓના નામ (દરેક નામ પછી Enter દબાવો)</label>
+					<textarea id="donors" placeholder="શ્રી રમેશભાઈ પટેલ&#10;શ્રી સુરેશભાઈ શાહ&#10;શ્રીમતી ગીતાબેન પટેલ"></textarea>
+				</div>
+				<div class="actions">
+					<button class="btn green" onclick="update({donorOn:true})">👁 Show Donors</button>
+					<button class="btn gray" onclick="update({donorOn:false})">Hide Donors</button>
+				</div>
+				<div class="field" style="margin-top:16px">
+					<label>આયોજક / સંપર્ક માહિતી (Watermark)</label>
+					<input id="organizerInfo" placeholder="આયોજક: શ્રી સમુદાય ટ્રસ્ટ | ફોન: 9876543210">
+				</div>
+			</section>
+
+			<section class="card">
+				<h3><span class="card-title"><span class="badge-num">07</span> ઝડપી મેસેજ અને એફેક્ટ્સ</span></h3>
+				<div class="quick-btns">
+					<button class="btn gold" onclick="triggerQuickMsg('સ્વાગત છે 🙏')">સ્વાગત છે 🙏</button>
+					<button class="btn gold" onclick="triggerQuickMsg('આભાર 🙏')">આભાર 🙏</button>
+					<button class="btn gold" onclick="triggerQuickMsg('જય શ્રી કૃષ્ણ 🦚')">જય શ્રી કૃષ્ણ 🦚</button>
+					<button class="btn gold" onclick="triggerQuickMsg('શુભકામનાઓ ✨')">શુભકામનાઓ ✨</button>
+				</div>
+				<div class="actions" style="margin-top:14px">
+					<button class="btn green" onclick="update({confettiTrigger: Date.now()})">🎉 કન્ફેટી ચાલુ કરો</button>
+					<button class="btn red" onclick="update({breakScreenOn: true})">☕ બ્રેક સ્ક્રીન</button>
+					<button class="btn gray" onclick="update({breakScreenOn: false})">બ્રેક બંધ</button>
+				</div>
+			</section>
+
+			<!-- 🆕 નવું: વક્તાઓની યાદી (Speaker Presets) -->
+			<section class="card full">
+				<h3><span class="card-title"><span class="badge-num">08</span> વક્તાઓની યાદી (એક ટેપમાં બતાવો)</span></h3>
+				<div class="row" style="flex-wrap:wrap">
+					<div class="field" style="flex:2;min-width:180px">
+						<label>વક્તાનું નામ</label>
+						<input id="presetName" placeholder="દા.ત. શ્રી રમેશભાઈ પટેલ">
+					</div>
+					<div class="field" style="flex:2;min-width:180px">
+						<label>હોદ્દો / ગામ</label>
+						<input id="presetRole" placeholder="પ્રમુખશ્રી, સમાજ ટ્રસ્ટ">
+					</div>
+				</div>
+				<div class="row" style="flex-wrap:wrap">
+					<div class="field"><label>Name Color</label><input id="presetNameColor" type="color" value="#360610"></div>
+					<div class="field"><label>Role Color</label><input id="presetRoleColor" type="color" value="#fff8ea"></div>
+					<div class="field"><label>Highlight Bg</label><input id="presetNameBg" type="color" value="#ffe08a"></div>
+				</div>
+				<div class="actions">
+					<button class="btn gold" onclick="addPreset()">➕ વક્તા ઉમેરો</button>
+					<button class="btn gray" onclick="clearPresetForm()">↺ ફોર્મ સાફ કરો</button>
+				</div>
+				<div class="preset-list" id="presetList"></div>
+				<div class="help">💡 સેવ કરેલા વક્તાઓ પર "▶ બતાવો" ક્લિક કરો - બધા ફીલ્ડ આપમેળે ભરાઈ જશે અને સ્પીકર દેખાશે.</div>
+			</section>
+
+			<!-- 🆕 નવું: સીન બટન (Scene Presets) -->
+			<section class="card full">
+				<h3><span class="card-title"><span class="badge-num">09</span> સીન બટન (એક ક્લિકમાં બધું ગોઠવો)</span></h3>
+				<div class="scene-grid">
+					<button class="btn scene gold" onclick="applyScene('welcome')">
+						<span style="font-size:28px">🙏</span>
+						<span>સ્વાગત</span>
+						<small>લોગો + ટિકર + સ્વાગત મેસેજ</small>
+					</button>
+					<button class="btn scene purple" onclick="applyScene('honor')">
+						<span style="font-size:28px">🏆</span>
+						<span>સન્માન</span>
+						<small>સ્પીકર + કન્ફેટી + દાતા</small>
+					</button>
+					<button class="btn scene cyan" onclick="applyScene('garba')">
+						<span style="font-size:28px">💃</span>
+						<span>ગરબા / ડાન્સ</span>
+						<small>ફોટા સ્લાઈડશો + ટિકર</small>
+					</button>
+					<button class="btn scene red" onclick="applyScene('break')">
+						<span style="font-size:28px">☕</span>
+						<span>બ્રેક</span>
+						<small>બ્રેક સ્ક્રીન + બાકીનું બંધ</small>
+					</button>
+					<button class="btn scene" onclick="applyScene('off')" style="grid-column:1/-1;background:#3a1018;color:#fca5a5;border-color:#7a1525">
+						<span style="font-size:24px">⚫</span>
+						<span>બધું બંધ કરો (સ્ક્રીન સાફ)</span>
+					</button>
+				</div>
+			</section>
+
+			<!-- 🆕 નવું: દાન જાહેરાત કાર્ડ -->
+			<section class="card">
+				<h3><span class="card-title"><span class="badge-num">10</span> દાન જાહેરાત કાર્ડ (કન્ફેટી સાથે)</span></h3>
+				<div class="field">
+					<label>દાતાનું નામ</label>
+					<input id="donationName" placeholder="શ્રી અમિતભાઈ પટેલ">
+				</div>
+				<div class="row">
+					<div class="field">
+						<label>રકમ (₹)</label>
+						<input id="donationAmount" placeholder="11,000" inputmode="numeric">
+					</div>
+					<div class="field">
+						<label>ગામ / શહેર</label>
+						<input id="donationCity" placeholder="અમદાવાદ">
+					</div>
+				</div>
+				<div class="actions">
+					<button class="btn gold" onclick="showDonation()">🎉 દાન બતાવો</button>
+					<button class="btn gray" onclick="update({donationOn:false})">છુપાવો</button>
+				</div>
+				<div class="help">💡 ૭ સેકન્ડ પછી આપમેળે ગાયબ થશે. કન્ફેટી સાથે સુંદર અસર.</div>
+			</section>
+
+			<!-- 🆕 નવું: જાહેરાતદાતાઓ -->
+			<section class="card">
+				<h3><span class="card-title"><span class="badge-num">11</span> જાહેરાતદાતાઓ (ઓટો-રોટેટ)</span></h3>
+				<div class="field">
+					<label>જાહેરાતદાતાનું નામ</label>
+					<input id="advName" placeholder="દા.ત. શ્રી પટેલ જનરલ સ્ટોર">
+				</div>
+				<div class="field">
+					<label>લોગો (ઓપ્શનલ)</label>
+					<input id="advLogo" type="file" accept="image/*">
+				</div>
+				<div class="actions">
+					<button class="btn gold" onclick="addAdvertiser()">➕ ઉમેરો</button>
+				</div>
+				<div class="adv-list" id="advList"></div>
+				<div class="actions" style="margin-top:12px">
+					<button class="btn green" onclick="update({advertiserOn:true})">▶ બતાવો</button>
+					<button class="btn gray" onclick="update({advertiserOn:false})">બંધ કરો</button>
+				</div>
+			</section>
+
+			<section class="card full">
+				<h3><span class="card-title"><span class="badge-num">12</span> Screen Positions & Display Settings</span></h3>
+				<div class="row" style="flex-wrap:wrap">
+					<div class="field" style="min-width:160px">
+						<label>Speaker Position</label>
+						<select id="namePosition">
+							<option value="bottom-left">Bottom Left</option>
+							<option value="bottom-center">Bottom Center</option>
+							<option value="bottom-right">Bottom Right</option>
+						</select>
+					</div>
+					<div class="field" style="min-width:160px">
+						<label>Header Position</label>
+						<select id="logoPosition">
+							<option value="top-left">Top Left</option>
+							<option value="top-right">Top Right</option>
+						</select>
+					</div>
+					<div class="field" style="min-width:160px">
+						<label>Title Font</label>
+						<select id="titleFont">
+							<option value="Baloo Bhai 2">Baloo Bhai 2 (Bold)</option>
+							<option value="Hind Vadodara">Hind Vadodara (Clean)</option>
+						</select>
+					</div>
+					<div class="field" style="min-width:160px">
+						<label>Ticker Position</label>
+						<select id="tickPosition">
+							<option value="bottom">Bottom</option>
+							<option value="top">Top</option>
+						</select>
+					</div>
+					<div class="field" style="min-width:160px">
+						<label>Overlay Background</label>
+						<select id="background">
+							<option value="transparent">Transparent (Live Stream)</option>
+							<option value="black">Black (Testing)</option>
+						</select>
+					</div>
+					<div class="field" style="min-width:160px">
+						<label>Live Clock</label>
+						<select id="clockOn">
+							<option value="true">Show Clock</option>
+							<option value="false">Hide Clock</option>
+						</select>
+					</div>
+				</div>
+			</section>
+
+		</div>
+	</main>
+
+	<div class="dock">
+		<div class="dock-inner">
+			<button class="btn gold" onclick="update()">⚡ Update Live</button>
+			<button class="btn green" onclick="saveSettings()">💾 Save Settings</button>
+			<button class="btn gray" onclick="resetSettings()">↺ Reset All</button>
+			<button class="btn" onclick="openBroadcast()">View Broadcast ↗</button>
+		</div>
+	</div>
+	<div id="message"></div>
+
+	<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+	<script>
+		const $ = id => document.getElementById(id);
+		const DEFAULT = {
+			title: '',
+			titleSize: 4.4,
+			titleColor: '#fffaf0',
+			name: '',
+			role: '',
+			nameOn: false,
+			nameColor: '#360610',
+			roleColor: '#fff8ea',
+			nameSize: 6.6,
+			roleSize: 3.5,
+			nameBg: '#ffe08a',
+			nameAnimation: 'slide',
+			namePosition: 'bottom-left',
+			ticker: '',
+			tickOn: false,
+			tickColor: '#fffaf0',
+			tickBg: '#5c0a19',
+			tickSize: 4.2,
+			tickSpeed: 90,
+			tickDirection: 'left',
+			tickPosition: 'bottom',
+			slideOn: false,
+			slideSpeed: 5,
+			slideBorder: '#ffd36a',
+			slideEffect: 'fade',
+			logoSize: 10.5,
+			logoPosition: 'top-left',
+			titleFont: 'Baloo Bhai 2',
+			background: 'transparent',
+			donors: '',
+			donorOn: false,
+			organizerInfo: 'આયોજક: શ્રી સમુદાય ટ્રસ્ટ',
+			clockOn: 'true',
+			breakScreenOn: false,
+			confettiTrigger: 0,
+			donationOn: false,
+			advertiserOn: false
+		};
+
+		let s = {
+			...DEFAULT
+		};
+		let logo = '',
+			slides = [],
+			code = '',
+			prismUrl = '';
+		let speakerPresets = [],
+			advertisers = [];
+		let client = null,
+			pending = {};
+
+		function notify(message) {
+			$('message').textContent = message;
+			$('message').style.display = 'block';
+			clearTimeout(notify.timer);
+			notify.timer = setTimeout(() => $('message').style.display = 'none', 3000);
+		}
+
+		try {
+			const old = JSON.parse(localStorage.getItem('program') || '{}');
+			s = {
+				...s,
+				...old.s
+			};
+			logo = old.logo || '';
+			slides = old.slides || [];
+			code = old.code || '';
+			prismUrl = old.prismUrl || '';
+			speakerPresets = old.speakerPresets || [];
+			advertisers = old.advertisers || [];
+		} catch (e) {}
+
+		code = code || 'prog-' + Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('');
+
+		const fields = [
+			'title', 'titleSize', 'titleColor', 'name', 'role', 'nameColor', 'roleColor',
+			'nameSize', 'roleSize', 'nameBg', 'nameAnimation', 'namePosition',
+			'ticker', 'tickColor', 'tickBg', 'tickSize', 'tickSpeed', 'tickDirection',
+			'tickPosition', 'slideSpeed', 'slideBorder', 'slideEffect',
+			'logoSize', 'logoPosition', 'titleFont', 'background',
+			'donors', 'donorOn', 'organizerInfo', 'clockOn'
+		];
+
+		function loadFields() {
+			fields.forEach(k => {
+				if ($(k)) $(k).value = s[k] ?? DEFAULT[k];
+			});
+			$('prismUrl').value = prismUrl;
+			$('speedValue').textContent = s.slideSpeed + 's';
+			const url = new URL('broadcast.html?c=' + encodeURIComponent(code), location.href).href;
+			$('overlayLink').value = url;
+			$('previewFrame').src = url;
+			renderPhotos();
+			renderLogo();
+			renderPresets();
+			renderAdvertisers();
+		}
+
+		function keep() {
+			try {
+				localStorage.setItem('program', JSON.stringify({
+					s,
+					logo,
+					slides,
+					code,
+					prismUrl,
+					speakerPresets,
+					advertisers
+				}));
+			} catch (e) {
+				notify('Storage full. ડેટા ઘટાડો.');
+			}
+		}
+
+		function sayStatus(message, online) {
+			$('status').textContent = '● ' + message;
+			$('status').className = 'status ' + (online ? 'online' : 'offline');
+		}
+
+		function send(topic, value) {
+			keep();
+			if (!client?.connected) {
+				pending[topic] = value;
+				sayStatus('Offline - Waiting', false);
+				return false;
+			}
+			client.publish(code + '/' + topic, JSON.stringify(value), {
+				qos: 1,
+				retain: true
+			}, e => {
+				if (e) notify('Send error. Fari try karo.');
+			});
+			return true;
+		}
+
+		function flushPending() {
+			Object.entries(pending).forEach(([topic, value]) => {
+				client.publish(code + '/' + topic, JSON.stringify(value), {
+					qos: 1,
+					retain: true
+				});
+			});
+			pending = {};
+		}
+
+		function connect() {
+			client = mqtt.connect('wss://broker.hivemq.com:8884/mqtt', {
+				reconnectPeriod: 3000,
+				connectTimeout: 15000,
+				clean: true
+			});
+			client.on('connect', () => {
+				sayStatus('LIVE Connected', true);
+				send('logo', logo);
+				send('slides', slides);
+				send('prism', prismUrl);
+				send('s', s);
+				send('presets', speakerPresets);
+				send('advertisers', advertisers);
+				flushPending();
+			});
+			client.on('reconnect', () => sayStatus('Reconnecting...', false));
+			client.on('offline', () => sayStatus('Offline', false));
+			client.on('error', () => sayStatus('Connection Error', false));
+		}
+
+		function readFields() {
+			fields.forEach(k => {
+				const el = $(k);
+				if (!el) return;
+				s[k] = el.type === 'range' ? Number(el.value) : el.value;
+			});
+		}
+
+		function update(change = {}) {
+			readFields();
+			Object.assign(s, change);
+			send('s', s);
+			notify('⚡ Live Update મોકલ્યું');
+		}
+
+		function triggerQuickMsg(msg) {
+			update({
+				quickMsg: msg,
+				quickMsgOn: true,
+				quickMsgTime: Date.now()
+			});
+			setTimeout(() => {
+				update({
+					quickMsgOn: false
+				});
+			}, 5000);
+		}
+
+		function saveSettings() {
+			readFields();
+			prismUrl = $('prismUrl').value.trim();
+			keep();
+			send('s', s);
+			send('prism', prismUrl);
+			notify('💾 Settings Saved');
+		}
+
+		function resetSettings() {
+			if (!confirm('બધી Settings Reset કરવી છે? (વક્તાઓ અને જાહેરાતદાતાઓ સેવ રહેશે)')) return;
+			s = {
+				...DEFAULT
+			};
+			logo = '';
+			slides = [];
+			prismUrl = '';
+			loadFields();
+			keep();
+			send('s', s);
+			send('logo', '');
+			send('slides', []);
+			send('prism', '');
+			notify('↺ Settings Reset');
+		}
+
+		function renderLogo() {
+			const el = $('logoPreview');
+			if (logo) {
+				el.src = logo;
+				el.hidden = false;
+			} else {
+				el.removeAttribute('src');
+				el.hidden = true;
+			}
+		}
+
+		function renderPhotos() {
+			$('photoList').innerHTML = '';
+			slides.forEach((src, i) => {
+				const div = document.createElement('div');
+				div.className = 'photo';
+				const img = document.createElement('img');
+				img.src = src;
+				img.alt = 'Photo ' + (i + 1);
+				const btn = document.createElement('button');
+				btn.textContent = '×';
+				btn.type = 'button';
+				btn.onclick = () => removeSlide(i);
+				div.append(img, btn);
+				$('photoList').append(div);
+			});
+		}
+
+		function shrink(file, max) {
+			return new Promise((resolve, reject) => {
+				const url = URL.createObjectURL(file);
+				const img = new Image();
+				img.onload = () => {
+					const k = Math.min(1, max / Math.max(img.width, img.height));
+					const canvas = document.createElement('canvas');
+					canvas.width = Math.round(img.width * k);
+					canvas.height = Math.round(img.height * k);
+					canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+					const result = canvas.toDataURL('image/jpeg', .72);
+					URL.revokeObjectURL(url);
+					resolve(result);
+				};
+				img.onerror = () => {
+					URL.revokeObjectURL(url);
+					reject(new Error('Invalid image'));
+				};
+				img.src = url;
+			});
+		}
+
+		$('logo').onchange = async e => {
+			const file = e.target.files[0];
+			if (!file) return;
+			try {
+				logo = await shrink(file, 500);
+				renderLogo();
+				send('logo', logo);
+				notify('Logo Updated');
+			} catch (err) {
+				notify('Logo load error');
+			}
+			e.target.value = '';
+		};
+
+		function removeLogo() {
+			logo = '';
+			$('logo').value = '';
+			delete pending.logo;
+			renderLogo();
+			keep();
+			send('logo', '');
+			if (client?.connected) {
+				client.publish(code + '/logo', '""', {
+					qos: 1,
+					retain: true
+				});
+			}
+			notify('Logo Removed');
+		}
+
+		$('slides').onchange = async e => {
+			const files = [...e.target.files];
+			if (!files.length) return;
+			const available = 6 - slides.length;
+			if (available <= 0) {
+				notify('Maximum 6 photos allowed');
+				e.target.value = '';
+				return;
+			}
+			try {
+				notify('Photos processing...');
+				const result = await Promise.all(files.slice(0, available).map(f => shrink(f, 1000)));
+				slides.push(...result);
+				renderPhotos();
+				send('slides', slides);
+				notify('Photos Uploaded');
+			} catch (err) {
+				notify('Photo upload error');
+			}
+			e.target.value = '';
+		};
+
+		function removeSlide(index) {
+			slides.splice(index, 1);
+			renderPhotos();
+			send('slides', slides);
+			notify('Photo Removed');
+		}
+
+		function copyValue(id) {
+			const value = $(id).value.trim();
+			if (!value) {
+				notify('Link available nathi');
+				return;
+			}
+			navigator.clipboard.writeText(value).then(() => notify('📋 Link Copied'), () => notify('Copy failed. Manually copy karo.'));
+		}
+
+		function openBroadcast() {
+			window.open($('overlayLink').value, '_blank');
+		}
+
+		$('prismUrl').onchange = () => {
+			prismUrl = $('prismUrl').value.trim();
+			send('prism', prismUrl);
+			keep();
+		};
+
+		// ========== 🆕 Speaker Presets ==========
+		function addPreset() {
+			const name = $('presetName').value.trim();
+			const role = $('presetRole').value.trim();
+			if (!name) {
+				notify('પહેલાં નામ લખો');
+				return;
+			}
+			if (speakerPresets.length >= 20) {
+				notify('મહત્તમ ૨૦ વક્તા સેવ કરી શકાય');
+				return;
+			}
+			speakerPresets.push({
+				name,
+				role,
+				nameColor: $('presetNameColor').value,
+				roleColor: $('presetRoleColor').value,
+				nameBg: $('presetNameBg').value
+			});
+			keep();
+			send('presets', speakerPresets);
+			renderPresets();
+			clearPresetForm();
+			notify('✅ વક્તા ઉમેરાયો');
+		}
+
+		function clearPresetForm() {
+			$('presetName').value = '';
+			$('presetRole').value = '';
+			$('presetNameColor').value = '#360610';
+			$('presetRoleColor').value = '#fff8ea';
+			$('presetNameBg').value = '#ffe08a';
+		}
+
+		function renderPresets() {
+			const list = $('presetList');
+			list.innerHTML = '';
+			if (!speakerPresets.length) {
+				list.innerHTML = '<div class="help" style="text-align:center;padding:10px">હજુ કોઈ વક્તા ઉમેર્યા નથી.</div>';
+				return;
+			}
+			speakerPresets.forEach((p, i) => {
+				const item = document.createElement('div');
+				item.className = 'preset-item';
+				item.innerHTML = `
+   <div style="width:36px;height:36px;border-radius:50%;background:${p.nameBg};display:grid;place-items:center;font-weight:800;color:${p.nameColor};flex-shrink:0">${p.name.charAt(0)}</div>
+   <div class="preset-info">
+    <strong>${escapeHtml(p.name)}</strong>
+    <small>${escapeHtml(p.role||'—')}</small>
+   </div>
+   <div class="preset-actions">
+    <button class="btn green small" onclick="usePreset(${i})">▶ બતાવો</button>
+    <button class="btn red small" onclick="deletePreset(${i})">×</button>
+   </div>`;
+				list.append(item);
+			});
+		}
+
+		function usePreset(i) {
+			const p = speakerPresets[i];
+			if (!p) return;
+			$('name').value = p.name;
+			$('role').value = p.role || '';
+			$('nameColor').value = p.nameColor;
+			$('roleColor').value = p.roleColor;
+			$('nameBg').value = p.nameBg;
+			update({
+				nameOn: true
+			});
+			notify('🎤 ' + p.name + ' બતાવાયા');
+		}
+
+		function deletePreset(i) {
+			if (!confirm('આ વક્તા કાઢવો છે?')) return;
+			speakerPresets.splice(i, 1);
+			keep();
+			send('presets', speakerPresets);
+			renderPresets();
+			notify('વક્તા કાઢ્યો');
+		}
+
+		// ========== 🆕 Scene Presets ==========
+		function applyScene(scene) {
+			readFields();
+			const changes = {};
+			switch (scene) {
+				case 'welcome':
+					changes.nameOn = false;
+					changes.slideOn = false;
+					changes.breakScreenOn = false;
+					changes.donorOn = false;
+					changes.donationOn = false;
+					changes.tickOn = true;
+					changes.quickMsg = 'સ્વાગત છે 🙏';
+					changes.quickMsgOn = true;
+					changes.quickMsgTime = Date.now();
+					break;
+				case 'honor':
+					changes.slideOn = false;
+					changes.breakScreenOn = false;
+					changes.donationOn = false;
+					changes.nameOn = true;
+					changes.donorOn = true;
+					changes.confettiTrigger = Date.now();
+					break;
+				case 'garba':
+					changes.nameOn = false;
+					changes.breakScreenOn = false;
+					changes.donorOn = false;
+					changes.donationOn = false;
+					changes.slideOn = true;
+					changes.tickOn = true;
+					break;
+				case 'break':
+					changes.nameOn = false;
+					changes.slideOn = false;
+					changes.tickOn = false;
+					changes.donorOn = false;
+					changes.donationOn = false;
+					changes.breakScreenOn = true;
+					break;
+				case 'off':
+					changes.nameOn = false;
+					changes.slideOn = false;
+					changes.tickOn = false;
+					changes.donorOn = false;
+					changes.donationOn = false;
+					changes.breakScreenOn = false;
+					changes.quickMsgOn = false;
+					changes.advertiserOn = false;
+					break;
+			}
+			Object.assign(s, changes);
+			send('s', s);
+			notify('🎬 Scene: ' + scene.toUpperCase());
+			if (scene === 'welcome') {
+				setTimeout(() => update({
+					quickMsgOn: false
+				}), 5000);
+			}
+		}
+
+		// ========== 🆕 Donation Card ==========
+		function showDonation() {
+			const name = $('donationName').value.trim();
+			const amount = $('donationAmount').value.trim();
+			const city = $('donationCity').value.trim();
+			if (!name) {
+				notify('દાતાનું નામ લખો');
+				return;
+			}
+			s.donationName = name;
+			s.donationAmount = amount;
+			s.donationCity = city;
+			s.donationOn = true;
+			s.donationTime = Date.now();
+			s.confettiTrigger = Date.now();
+			send('s', s);
+			notify('🎉 દાન જાહેરાત બતાવાઈ');
+			setTimeout(() => {
+				s.donationOn = false;
+				send('s', s);
+			}, 7000);
+		}
+
+		// ========== 🆕 Advertisers ==========
+		function addAdvertiser() {
+			const name = $('advName').value.trim();
+			if (!name) {
+				notify('નામ લખો');
+				return;
+			}
+			if (advertisers.length >= 15) {
+				notify('મહત્તમ ૧૫ જાહેરાતદાતા');
+				return;
+			}
+			const file = $('advLogo').files[0];
+			const add = (logoData = '') => {
+				advertisers.push({
+					name,
+					logo: logoData
+				});
+				keep();
+				send('advertisers', advertisers);
+				renderAdvertisers();
+				$('advName').value = '';
+				$('advLogo').value = '';
+				notify('✅ જાહેરાતદાતા ઉમેરાયો');
+			};
+			if (file) {
+				shrink(file, 300).then(add).catch(() => add());
+			} else {
+				add();
+			}
+		}
+
+		function renderAdvertisers() {
+			const list = $('advList');
+			list.innerHTML = '';
+			if (!advertisers.length) {
+				list.innerHTML = '<div class="help" style="text-align:center;padding:10px">હજુ કોઈ જાહેરાતદાતા નથી.</div>';
+				return;
+			}
+			advertisers.forEach((a, i) => {
+				const item = document.createElement('div');
+				item.className = 'adv-item';
+				const logoHtml = a.logo ? `<img src="${a.logo}" alt="">` : `<div style="width:40px;height:40px;border-radius:6px;background:#090b10;display:grid;place-items:center;color:var(--gold);font-weight:800;flex-shrink:0">${a.name.charAt(0)}</div>`;
+				item.innerHTML = `
+   ${logoHtml}
+   <div class="adv-info">${escapeHtml(a.name)}</div>
+   <button class="btn red small" onclick="deleteAdvertiser(${i})">×</button>`;
+				list.append(item);
+			});
+		}
+
+		function deleteAdvertiser(i) {
+			if (!confirm('આ જાહેરાતદાતા કાઢવો છે?')) return;
+			advertisers.splice(i, 1);
+			keep();
+			send('advertisers', advertisers);
+			renderAdvertisers();
+			notify('કાઢ્યો');
+		}
+
+		function escapeHtml(str) {
+			return String(str).replace(/[&<>"']/g, c => ({
+				'&': '&amp;',
+				'<': '&lt;',
+				'>': '&gt;',
+				'"': '&quot;',
+				"'": '&#39;'
+			} [c]));
+		}
+
+		fields.forEach(k => {
+			const el = $(k);
+			if (!el) return;
+			el.addEventListener('change', () => {
+				if (k === 'slideSpeed') $('speedValue').textContent = el.value + 's';
+				update();
+			});
+			if (el.type === 'range') {
+				el.addEventListener('input', () => {
+					if (k === 'slideSpeed') $('speedValue').textContent = el.value + 's';
+				});
+			}
+		});
+
+		loadFields();
+		connect();
+	</script>
+	<script src="ui-upgrade.js"></script>
+</body>
+
+</html>
